@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.inkforge.nativeapp'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.inkforge.nativeapp'
+        minSdk 26
+        targetSdk 35
+        versionCode 3
+        versionName '0.3-native-parity-alpha'
+    }
+}
+
+dependencies {
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+}
