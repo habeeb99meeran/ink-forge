@@ -11,6 +11,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.pdf.PdfDocument;
 import android.graphics.pdf.PdfRenderer;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.media.MediaPlayer;
 import android.media.MediaRecorder;
@@ -110,11 +111,22 @@ public class MainActivity extends Activity {
         topbar.setBackgroundColor(Color.WHITE);
         appShell.addView(topbar, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(56)));
 
-        TextView brand = label("✒  InkForge");
+        LinearLayout brandBox = new LinearLayout(this);
+        brandBox.setOrientation(LinearLayout.HORIZONTAL);
+        brandBox.setGravity(Gravity.CENTER_VERTICAL);
+        brandBox.setPadding(0, 0, dp(8), 0);
+        TextView brandMark = label("✒");
+        brandMark.setTextSize(15f);
+        brandMark.setGravity(Gravity.CENTER);
+        brandMark.setTextColor(Color.rgb(251, 191, 36));
+        brandMark.setBackground(roundedBg(Color.rgb(17, 24, 39), Color.rgb(17, 24, 39), 8));
+        brandBox.addView(brandMark, new LinearLayout.LayoutParams(dp(28), dp(28)));
+        TextView brand = label("InkForge");
         brand.setTextSize(18f);
         brand.setTextColor(Color.rgb(23, 32, 51));
         brand.setGravity(Gravity.CENTER_VERTICAL);
-        topbar.addView(brand, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT));
+        brandBox.addView(brand, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT));
+        topbar.addView(brandBox, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT));
 
         Button sidebarToggle = smallButton("Library");
         sidebarToggle.setOnClickListener(v -> {
@@ -156,7 +168,12 @@ public class MainActivity extends Activity {
         sidebarPanel.setOrientation(LinearLayout.VERTICAL);
         sidebarPanel.setPadding(dp(10), dp(10), dp(10), dp(10));
         sidebarPanel.setBackgroundColor(Color.WHITE);
-        body.addView(sidebarPanel, new LinearLayout.LayoutParams(dp(270), LinearLayout.LayoutParams.MATCH_PARENT));
+        sidebarPanel.setClipToOutline(false);
+        FrameLayout.LayoutParams sidebarLp = new FrameLayout.LayoutParams(dp(292), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.LEFT | Gravity.TOP);
+        sidebarLp.topMargin = dp(56);
+        root.addView(sidebarPanel, sidebarLp);
+        sidebarPanel.setVisibility(View.GONE);
+        if (Build.VERSION.SDK_INT >= 21) sidebarPanel.setElevation(dp(18));
 
         LinearLayout sideHead = new LinearLayout(this);
         sideHead.setOrientation(LinearLayout.HORIZONTAL);
@@ -196,7 +213,7 @@ public class MainActivity extends Activity {
         toolbarPanel = new LinearLayout(this);
         toolbarPanel.setOrientation(LinearLayout.VERTICAL);
         toolbarPanel.setPadding(dp(8), dp(7), dp(8), dp(8));
-        toolbarPanel.setBackgroundColor(Color.argb(246, 255, 255, 255));
+        toolbarPanel.setBackground(roundedBg(Color.argb(246, 255, 255, 255), Color.rgb(217, 224, 233), 14));
         toolbarPanel.setVisibility(toolbarCollapsed ? View.GONE : View.VISIBLE);
         FrameLayout.LayoutParams dockLp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         dockLp.topMargin = dp(10);
@@ -229,7 +246,7 @@ public class MainActivity extends Activity {
         favBar = new LinearLayout(this);
         favBar.setOrientation(LinearLayout.VERTICAL);
         favBar.setPadding(dp(6), dp(6), dp(6), dp(6));
-        favBar.setBackgroundColor(Color.argb(246, 255, 255, 255));
+        favBar.setBackground(roundedBg(Color.argb(246, 255, 255, 255), Color.rgb(203, 213, 225), 18));
         FrameLayout.LayoutParams favLp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.LEFT | Gravity.CENTER_VERTICAL);
         favLp.leftMargin = dp(10);
         mainArea.addView(favBar, favLp);
@@ -238,7 +255,7 @@ public class MainActivity extends Activity {
         zoomRail.setOrientation(LinearLayout.VERTICAL);
         zoomRail.setGravity(Gravity.CENTER);
         zoomRail.setPadding(dp(5), dp(5), dp(5), dp(5));
-        zoomRail.setBackgroundColor(Color.argb(246, 255, 255, 255));
+        zoomRail.setBackground(roundedBg(Color.argb(246, 255, 255, 255), Color.rgb(203, 213, 225), 18));
         Button zOut = smallButton("−"); zOut.setOnClickListener(v -> { drawingView.zoomOut(); updateZoom(); });
         Button zIn = smallButton("+"); zIn.setOnClickListener(v -> { drawingView.zoomIn(); updateZoom(); });
         Button zFit = smallButton("Fit"); zFit.setOnClickListener(v -> { drawingView.fitPage(); updateZoom(); });
@@ -251,7 +268,12 @@ public class MainActivity extends Activity {
         inspectorPanel.setOrientation(LinearLayout.VERTICAL);
         inspectorPanel.setPadding(dp(12), dp(10), dp(12), dp(10));
         inspectorPanel.setBackgroundColor(Color.WHITE);
-        body.addView(inspectorPanel, new LinearLayout.LayoutParams(dp(310), LinearLayout.LayoutParams.MATCH_PARENT));
+        inspectorPanel.setClipToOutline(false);
+        FrameLayout.LayoutParams inspectorLp = new FrameLayout.LayoutParams(dp(330), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.RIGHT | Gravity.TOP);
+        inspectorLp.topMargin = dp(56);
+        root.addView(inspectorPanel, inspectorLp);
+        inspectorPanel.setVisibility(View.GONE);
+        if (Build.VERSION.SDK_INT >= 21) inspectorPanel.setElevation(dp(18));
 
         TextView inspectorTitle = label("Inspector");
         inspectorTitle.setTextSize(16f);
@@ -309,11 +331,33 @@ public class MainActivity extends Activity {
     }
 
     private Button smallButton(String text) {
-        Button b = new Button(this); b.setText(text); b.setAllCaps(false); b.setTextSize(12f); b.setMinHeight(0); b.setMinimumHeight(0); b.setPadding(10, 4, 10, 4); return b;
+        Button b = new Button(this);
+        b.setText(text);
+        b.setAllCaps(false);
+        b.setTextSize(12f);
+        b.setTextColor(Color.rgb(23, 32, 51));
+        b.setMinHeight(0);
+        b.setMinimumHeight(0);
+        b.setMinWidth(0);
+        b.setMinimumWidth(0);
+        b.setPadding(dp(10), dp(6), dp(10), dp(6));
+        b.setBackground(roundedBg(Color.rgb(245, 247, 250), Color.rgb(217, 224, 233), 9));
+        if (Build.VERSION.SDK_INT >= 21) {
+            b.setStateListAnimator(null);
+            b.setElevation(0);
+        }
+        return b;
+    }
+    private GradientDrawable roundedBg(int color, int stroke, int radiusDp) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(radiusDp));
+        d.setStroke(dp(1), stroke);
+        return d;
     }
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
-    private TextView label(String text) { TextView t = new TextView(this); t.setText(text); t.setTextSize(13f); t.setPadding(8, 0, 8, 0); return t; }
-    private EditText hexInput(String text) { EditText e = new EditText(this); e.setSingleLine(true); e.setText(text); e.setTextSize(14f); e.setInputType(InputType.TYPE_CLASS_TEXT); e.setSelectAllOnFocus(true); return e; }
+    private TextView label(String text) { TextView t = new TextView(this); t.setText(text); t.setTextSize(13f); t.setTextColor(Color.rgb(107, 116, 133)); t.setPadding(dp(8), dp(3), dp(8), dp(3)); return t; }
+    private EditText hexInput(String text) { EditText e = new EditText(this); e.setSingleLine(true); e.setText(text); e.setTextSize(14f); e.setInputType(InputType.TYPE_CLASS_TEXT); e.setSelectAllOnFocus(true); e.setTextColor(Color.rgb(23,32,51)); e.setHintTextColor(Color.rgb(107,116,133)); return e; }
     private SeekBar.OnSeekBarChangeListener simpleSeek(Runnable r) { return new SeekBar.OnSeekBarChangeListener() { @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) { r.run(); } @Override public void onStartTrackingTouch(SeekBar seekBar) {} @Override public void onStopTrackingTouch(SeekBar seekBar) {} }; }
 
     private void toggleToolbar() {
