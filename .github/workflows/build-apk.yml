@@ -12,7 +12,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: InkForge-Native-Android-v0.3
+        working-directory: InkForge-Native-Android-v0.4
 
     steps:
       - name: Check out project
@@ -36,5 +36,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: InkForge-debug-apk
-          path: InkForge-Native-Android-v0.3/app/build/outputs/apk/debug/*.apk
+          path: InkForge-Native-Android-v0.4/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
